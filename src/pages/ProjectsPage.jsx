@@ -30,18 +30,18 @@ export default function ProjectsPage() {
   return <>
     <header className="page-title"><p className="section-kicker">WORKSPACE</p><h1>My selections</h1>
       <p>{uid ? "Manage your saved shot lists." : "Guest selections are saved in this browser."}</p>
-      <button className="button dark" onClick={() => { start(); navigate("/"); }}>New selection</button></header>
+      <button className="button dark" onClick={() => { start(); navigate("/photos"); }}>New selection</button></header>
     {loading && <Loading />}
     {error && <ErrorState message={error} retry={retry} />}
     {feedback?.error && <ErrorState message={feedback.error} />}
     {feedback?.text && <p className="status-box" role="status">{feedback.text}</p>}
-    {data && !data.projects.length && <div className="panel"><p>No saved selections yet.</p><Link className="back" to="/">Pick photos in the studio</Link></div>}
+    {data && !data.projects.length && <div className="panel"><p>No saved selections yet.</p><Link className="back" to="/photos">Pick photos in the studio</Link></div>}
     <div className="project-grid">{data?.projects.map((project) => {
       const cover = findPhoto(project.photoIds[0]);
       return <article className="panel project" key={project.id}>
         {cover && <img src={cover.image} alt={cover.title} />}
         <h2>{project.title}</h2><p>{project.photoIds.length} / {project.target} photos</p>
-        <div className="row-actions"><button className="button primary" onClick={() => { setDraft(project); navigate("/"); }}>Edit selection</button>
+        <div className="row-actions"><button className="button primary" onClick={() => { setDraft(project); navigate("/photos"); }}>Edit selection</button>
           <button className="text-button" disabled={Boolean(pending)} onClick={() => remove(project)}>{pending === project.id ? "Deleting…" : "Delete"}</button></div>
       </article>;
     })}</div>

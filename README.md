@@ -44,15 +44,15 @@ The backend list endpoint searches and filters before ordering and pagination. T
 ## Structure and PWA
 
 - `domain/` contains the catalog metadata and pure delivery validation. `api/` adapts these functions to HTTP.
-- `src/context` holds the current selection and reactive Firebase session. `src/hooks` contains debounce, fetching, workspace and online status hooks. Private data access, guest storage and delivery operations live in services, separate from React components.
-- React Router provides a shared layout, dynamic details and gallery routes, a protected profile, lazy-loaded pages and a 404.
+- `src/context` holds the current selection and reactive Firebase session. `src/hooks` contains debounce, fetching, online status and `useDeliveryBrief`, which handles saving and creating a delivery. Private data access and guest storage live in services.
+- React Router provides a landing page at `/`, a searchable studio at `/photos`, dynamic details at `/photos/:id`, gallery routes, a protected profile, lazy-loaded pages and a 404.
 - The dashboard calculates saved selections, complete briefs, deliveries and photos delivered. It provides framing and shoot breakdowns and filters them by shoot.
-- Workbox precaches the app shell. It uses network-first for public API and visited pages and cache-first for previously loaded thumbnails. Firestore data does not enter the service worker cache. Unavailable pages get the offline fallback.
+- Workbox precaches the app shell and the four shoot covers. Public API responses and studio pages use network-first, while other loaded thumbnails use cache-first. The cached shell can reopen the studio or a detail even if it was originally opened through an in-app link. Firestore data stays outside the service worker cache. Other offline navigations get `offline.html`.
 - For deployment, import this repository into Vercel with the repository root as Root Directory and provide all four Firebase production variables. Deploy Firestore rules, check Email/Password authentication, and test the production PWA in a regular browser window.
 
 ## Demo sequence
 
-Select **Try demo picks**, then notice **12/12** with **Wide shots 0/1**. Remove a selected detail, filter **Framing → Wide**, add one wide photo, and choose **Create delivery**. Check that the gallery opens and the dashboard counts it. For an account, sign in first if you want the same process to publish an unlisted link.
+Open the studio and select **Try demo picks**. Notice **12/12** with **Wide shots 0/1**. Remove a selected detail, filter **Framing → Wide**, add one wide photo, and choose **Create delivery**. Check that the gallery opens and the dashboard counts it. For an account, sign in first if you want the same process to publish an unlisted link.
 
 Run `npm.cmd run build` and `npm.cmd run preview` to test the production service worker locally. Visit the studio and at least one detail page before emulating Offline.
 
@@ -61,7 +61,7 @@ Run `npm.cmd run build` and `npm.cmd run preview` to test the production service
 1. Filter the archive by framing or shoot. Refresh the page to demonstrate the URL filters. Open a frame to show the separate detail request.
 2. Try the 12-frame demo, replace a detail with a wide shot and create the delivery. Edit the original project and reopen the delivery to show that it retains its saved selection.
 3. Sign in, open the protected Profile page and show the project and delivery history. Use the Dashboard to filter saved results by shoot.
-4. On the deployed app, open DevTools → Application to inspect the service worker and manifest. Visit a photo online, switch the tab to Offline, and reload that same route to demonstrate the cache.
+4. On the deployed app, open DevTools → Application to inspect the service worker and manifest. Visit a photo online, switch the tab to Offline, and reload that same route to demonstrate the cache. Navigate to an unknown path while offline to show `offline.html`.
 
 In code, start with `domain/brief.js` for the checklist, `src/services/workspace.js` for saving, and `api/photos.js` for the catalog endpoint.
 

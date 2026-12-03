@@ -2,42 +2,12 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import Icon from "./Icons.jsx";
 import { ErrorState } from "./States.jsx";
-import { useSelection } from "../context/Selection.jsx";
-import { useAuth } from "../context/Auth.jsx";
-import useOnline from "../hooks/useOnline.js";
-import { finalizeGallery, saveProject } from "../services/workspace.js";
+import useDeliveryBrief from "../hooks/useDeliveryBrief.js";
 
 export default function BriefPanel() {
-  const { user } = useAuth();
-  const online = useOnline();
-  const { draft, setDraft, result, toggle } = useSelection();
+  const { draft, setDraft, result, toggle, save, loading, feedback, signedIn, online } = useDeliveryBrief();
   const [editing, setEditing] = useState(false);
-  const [loading, setLoading] = useState("");
-  const [feedback, setFeedback] = useState(null);
-
-  async function save(mode) {
-    setLoading(mode);
-    setFeedback(null);
-    try {
-      if (mode === "save") {
-        const saved = await saveProject(user?.uid, draft);
-        setDraft((current) => current === draft ? { ...current, id: saved.id } : current);
-        setFeedback({ text: "Selection saved." });
-      } else {
-        const published = mode === "publish";
-        const { project, delivery } = await finalizeGallery(user?.uid, draft, published);
-        setDraft((current) => current === draft ? { ...current, id: project.id } : current);
-        setFeedback({ text: published ? "Client gallery published." : "Delivery created.",
-          link: published ? "/g/" + delivery.id : "/deliveries/" + delivery.id });
-      }
-    } catch (error) {
-      setFeedback({ error: error.message });
-    } finally {
-      setLoading("");
-    }
-  }
-
-  const unavailable = Boolean(loading) || Boolean(user && !online);
+  const unavailable = Boolean(loading) || (signedIn && !online);
   const progress = Math.min(100, Math.round(result.selected.length / (draft.target || 1) * 100));
   const status = result.error ? "Check settings" : result.ready ? "Ready to deliver" : !result.checks[2].passed
     ? "Needs a wide" : !result.checks[1].passed ? "Needs portraits" : "Review count";
@@ -71,10 +41,10 @@ export default function BriefPanel() {
     <div className="brief-actions">
       <button className="button primary" disabled={!result.ready || unavailable} onClick={() => save("finish")}>{loading === "finish" ? "Creating…" : "Create delivery"}</button>
       <button className="button" disabled={Boolean(result.error) || unavailable} onClick={() => save("save")}>{loading === "save" ? "Saving…" : "Save selection"}</button>
-      {user && <button className="text-button" disabled={!result.ready || unavailable} onClick={() => save("publish")}>
+      {signedIn && <button className="text-button" disabled={!result.ready || unavailable} onClick={() => save("publish")}>
         {loading === "publish" ? "Publishing…" : "Publish public link"}</button>}
     </div>
-    {!online && user && <p className="small-copy">Reconnect to save to your workspace.</p>}
+    {!online && signedIn && <p className="small-copy">Reconnect to save to your workspace.</p>}
     {feedback?.error && <ErrorState message={feedback.error} />}
     {feedback?.text && <p className="small-copy" role="status">{feedback.text} {feedback.link && <Link to={feedback.link}>Open gallery</Link>}</p>}
     <div className="brief-selected"><h3>Current selects</h3>

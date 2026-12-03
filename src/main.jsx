@@ -7,9 +7,10 @@ import { ErrorState, Loading } from "./components/States.jsx";
 import { AuthProvider, useAuth } from "./context/Auth.jsx";
 import { AccountSelection } from "./context/Selection.jsx";
 import useOnline from "./hooks/useOnline.js";
-import StudioPage from "./pages/StudioPage.jsx";
+import HomePage from "./pages/HomePage.jsx";
 import "./styles.css";
 
+const Studio = lazy(() => import("./pages/StudioPage.jsx"));
 const Photo = lazy(() => import("./pages/PhotoPage.jsx"));
 const Projects = lazy(() => import("./pages/ProjectsPage.jsx"));
 const Dashboard = lazy(() => import("./pages/DashboardPage.jsx"));
@@ -28,7 +29,7 @@ function Layout() {
   return <>
     <header className="site-header"><div className="shell nav-inner">
       <Link to="/" className="brand"><span className="brand-mark" aria-hidden="true" /> Contact Sheet</Link>
-      <nav aria-label="Main navigation"><NavLink to="/" end>Studio</NavLink><NavLink to="/projects">My selections</NavLink>
+      <nav aria-label="Main navigation"><NavLink to="/photos">Studio</NavLink><NavLink to="/projects">My selections</NavLink>
         <NavLink to="/dashboard">Dashboard</NavLink><NavLink to="/about">About</NavLink></nav>
       <div className="account-actions">
         <span className={"connection" + (online ? "" : " offline")} role="status">{online ? "Online" : "Offline"}</span>
@@ -54,7 +55,8 @@ function Protected() {
 
 createRoot(document.getElementById("root")).render(<AuthProvider><AccountSelection><BrowserRouter><Routes>
   <Route element={<Layout />}>
-    <Route index element={<StudioPage />} />
+    <Route index element={<HomePage />} />
+    <Route path="photos" element={<Studio />} />
     <Route path="photos/:id" element={<Photo />} />
     <Route path="projects" element={<Projects />} />
     <Route path="dashboard" element={<Dashboard />} />

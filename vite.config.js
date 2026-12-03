@@ -24,7 +24,7 @@ export default defineConfig({
     { name: "contact-sheet-photo-api", configureServer: mountPhotoApi, configurePreviewServer: mountPhotoApi },
     VitePWA({
       registerType: "autoUpdate",
-      includeAssets: ["offline.html", "icons/*.png"],
+      includeAssets: ["offline.html", "icons/*.png", "photos/{after-hours-01,first-light-02,studio-objects-01,blue-hour-03}.jpg"],
       manifest: {
         name: "Contact Sheet", short_name: "Contact Sheet", start_url: "/", scope: "/", display: "standalone",
         background_color: "#f0eee8", theme_color: "#f0eee8",
@@ -44,9 +44,15 @@ export default defineConfig({
             options: { cacheName: "contact-photo-thumbnails", expiration: { maxEntries: 100, maxAgeSeconds: 604800 } },
           },
           {
-            urlPattern: ({ request, url, sameOrigin }) => sameOrigin && request.mode === "navigate" && !url.pathname.startsWith("/g/"),
+            urlPattern: ({ request, url, sameOrigin }) => sameOrigin && request.mode === "navigate"
+              && /^\/(?:photos(?:\/\d+)?|about|projects|dashboard)\/?$/.test(url.pathname),
             handler: "NetworkFirst",
-            options: { cacheName: "contact-app-pages", networkTimeoutSeconds: 3, precacheFallback: { fallbackURL: "/offline.html" } },
+            options: { cacheName: "contact-app-pages", networkTimeoutSeconds: 3, precacheFallback: { fallbackURL: "/index.html" } },
+          },
+          {
+            urlPattern: ({ request, sameOrigin }) => sameOrigin && request.mode === "navigate",
+            handler: "NetworkOnly",
+            options: { precacheFallback: { fallbackURL: "/offline.html" } },
           },
         ],
       },

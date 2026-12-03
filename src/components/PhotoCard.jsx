@@ -1,11 +1,12 @@
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import Icon from "./Icons.jsx";
 
 export default function PhotoCard({ photo, selected, onToggle }) {
+  const { search } = useLocation();
   const frame = photo.filename.slice(-6, -4);
   return <article className={"photo-card" + (selected ? " selected" : "")}>
     <div className="photo-wrap">
-      <Link to={"/photos/" + photo.id} aria-label={"Open " + photo.filename}>
+      <Link to={"/photos/" + photo.id} state={{ search }} aria-label={"Open " + photo.filename}>
         <img src={photo.image} alt={photo.shoot + ", " + photo.title} loading="lazy" />
       </Link>
       <button type="button" className="pick" onClick={onToggle} aria-pressed={selected}

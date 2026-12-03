@@ -1,5 +1,5 @@
 import { useCallback } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useLocation, useParams } from "react-router-dom";
 import { ErrorState, Loading } from "../components/States.jsx";
 import { useSelection } from "../context/Selection.jsx";
 import useRequest from "../hooks/useRequest.js";
@@ -7,11 +7,12 @@ import { getPhoto } from "../services/photos.js";
 
 export default function PhotoPage() {
   const { id } = useParams();
+  const { state } = useLocation();
   const load = useCallback((force) => getPhoto(id, force), [id]);
   const { data, loading, error, retry } = useRequest(load);
   const { draft, toggle } = useSelection();
   return <>
-    <Link className="back" to="/">Back to studio</Link>
+    <Link className="back" to={{ pathname: "/photos", search: state?.search }}>Back to studio</Link>
     {loading && <Loading />}
     {error && <ErrorState message={error} retry={retry} />}
     {data && <article className="detail-grid">
