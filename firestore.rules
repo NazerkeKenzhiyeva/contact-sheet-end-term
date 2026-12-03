@@ -1,0 +1,51 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function owns(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+    function validPhotos(ids) {
+      return ids is list && ids.size() <= 36 && ids.toSet().size() == ids.size();
+    }
+    function validProject(data) {
+      return data.title is string && data.title.size() > 0 && data.title.size() <= 80
+        && data.target is int && data.target >= 1 && data.target <= 24
+        && data.portraits is int && data.portraits >= 0
+        && data.wides is int && data.wides >= 0 && data.portraits + data.wides <= data.target
+        && validPhotos(data.photoIds) && data.updatedAt is string;
+    }
+    match /users/{uid}/projects/{id} {
+      allow read, delete: if owns(uid);
+      allow create, update: if owns(uid)
+        && request.resource.data.keys().hasOnly(['title', 'target', 'portraits', 'wides', 'photoIds', 'updatedAt'])
+        && validProject(request.resource.data);
+    }
+    match /users/{uid}/deliveries/{id} {
+      function matchesProject(delivery) {
+        let project = getAfter(/databases/$(database)/documents/users/$(uid)/projects/$(delivery.projectId)).data;
+        return delivery.title == project.title && delivery.photoIds == project.photoIds
+          && delivery.target == project.target && delivery.portraits == project.portraits && delivery.wides == project.wides;
+      }
+      allow read: if owns(uid);
+      allow create: if owns(uid)
+        && request.resource.data.keys().hasOnly(['title', 'target', 'portraits', 'wides', 'photoIds', 'updatedAt', 'projectId', 'public'])
+        && validProject(request.resource.data) && request.resource.data.projectId is string
+        && request.resource.data.public is bool
+        && request.resource.data.photoIds.size() == request.resource.data.target
+        && matchesProject(request.resource.data);
+      allow update: if owns(uid) && resource.data.public == true && request.resource.data.public == false
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['public']);
+    }
+    match /galleries/{id} {
+      function matchesDelivery(data) {
+        let delivery = getAfter(/databases/$(database)/documents/users/$(data.ownerId)/deliveries/$(id)).data;
+        return delivery.public == true && delivery.title == data.title && delivery.photoIds == data.photoIds;
+      }
+      allow get: if true;
+      allow create: if owns(request.resource.data.ownerId)
+        && request.resource.data.keys().hasOnly(['ownerId', 'title', 'photoIds', 'updatedAt'])
+        && matchesDelivery(request.resource.data);
+      allow delete: if owns(resource.data.ownerId);
+    }
+  }
+}
