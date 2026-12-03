@@ -1,5 +1,7 @@
 # Contact Sheet
 
+[Live application](https://contact-sheet-nazerke.vercel.app/)
+
 Contact Sheet is a photography selection studio. The user browses 100 images across four fictional editorial shoots, picks a set, checks a client's brief, and creates a frozen delivery gallery. The demo loads 12 picks with sufficient portraits and no wide shots so the brief visibly remains incomplete until one photo is replaced.
 
 ## Start locally
@@ -25,7 +27,7 @@ Enable Email/Password in a separate Firebase project and create a Firestore data
 | `VITE_FIREBASE_APP_ID` | Web App identifier |
 | `VITE_USE_FIREBASE_EMULATORS` | Enables local Auth and Firestore emulators in dev only |
 
-Deploy `firestore.rules` with `npx firebase-tools deploy --only firestore:rules --project YOUR_PROJECT_ID`. The UI validates password confirmation and requires eight characters, a number and a special character. Apply the same strength settings to Firebase Auth's password policy. For local account testing, run `npx firebase-tools emulators:start --only auth,firestore --project demo-contact-sheet` with the emulator flag enabled.
+Deploy the Email/Password provider and `firestore.rules` with `npx firebase-tools deploy --only auth,firestore:rules --project YOUR_PROJECT_ID`. The UI validates password confirmation and requires eight characters, a number and a special character. Apply the same strength settings to Firebase Auth's password policy. For local account testing, run `npx firebase-tools emulators:start --only auth,firestore --project demo-contact-sheet` with the emulator flag enabled.
 
 ## API and data
 
