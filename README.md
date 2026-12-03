@@ -27,7 +27,7 @@ Enable Email/Password in a separate Firebase project and create a Firestore data
 | `VITE_FIREBASE_APP_ID` | Web App identifier |
 | `VITE_USE_FIREBASE_EMULATORS` | Enables local Auth and Firestore emulators in dev only |
 
-Deploy the Email/Password provider and `firestore.rules` with `npx firebase-tools deploy --only auth,firestore:rules --project YOUR_PROJECT_ID`. The UI validates password confirmation and requires eight characters, a number and a special character. Apply the same strength settings to Firebase Auth's password policy. For local account testing, run `npx firebase-tools emulators:start --only auth,firestore --project demo-contact-sheet` with the emulator flag enabled.
+Deploy the Email/Password provider and `firestore.rules` with `npx firebase-tools deploy --only auth,firestore:rules --project YOUR_PROJECT_ID`. The production Firebase project enforces a minimum of eight characters, one number and one special character. Set the same password policy if you deploy to a different project. The signup form also checks password confirmation. For local account testing, run `npx firebase-tools emulators:start --only auth,firestore --project demo-contact-sheet` with the emulator flag enabled.
 
 ## API and data
 

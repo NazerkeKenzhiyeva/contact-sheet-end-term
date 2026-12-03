@@ -3,6 +3,9 @@ import { Link, Navigate, useLocation } from "react-router-dom";
 import { useAuth } from "../context/Auth.jsx";
 import { ErrorState, Loading } from "./States.jsx";
 
+const specialCharacters = "^$*.[]{}()?\"!@#%&/\\,><':;|_~";
+const passwordHint = "Use at least 8 characters, one number and one special character.";
+
 export default function AuthForm({ signup = false }) {
   const auth = useAuth();
   const { state } = useLocation();
@@ -19,8 +22,8 @@ export default function AuthForm({ signup = false }) {
     const email = values.get("email").trim();
     const password = values.get("password");
     setError("");
-    if (signup && (password.length < 8 || !/\d/.test(password) || !/[^\w\s]/.test(password))) {
-      setError("Use at least 8 characters, one number and one special character.");
+    if (signup && (password.length < 8 || !/\d/.test(password) || ![...password].some((char) => specialCharacters.includes(char)))) {
+      setError(passwordHint);
       return;
     }
     if (signup && password !== values.get("confirm")) {
@@ -36,6 +39,7 @@ export default function AuthForm({ signup = false }) {
         "auth/email-already-in-use": "This email already has an account. Sign in instead.",
         "auth/network-request-failed": "The connection dropped. Try again when you're online.",
         "auth/operation-not-allowed": "Email sign-in is disabled for this Firebase project.",
+        "auth/password-does-not-meet-requirements": passwordHint,
       };
       setError(messages[problem.code] || problem.message || "Could not open your account.");
     } finally {
