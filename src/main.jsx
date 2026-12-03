@@ -2,7 +2,6 @@ import { Suspense, lazy, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { BrowserRouter, Link, Navigate, NavLink, Outlet, Route, Routes, useLocation } from "react-router-dom";
 import { registerSW } from "virtual:pwa-register";
-import Icon from "./components/Icons.jsx";
 import InstallButton from "./components/InstallButton.jsx";
 import { ErrorState, Loading } from "./components/States.jsx";
 import { AuthProvider, useAuth } from "./context/Auth.jsx";
@@ -28,7 +27,7 @@ function Layout() {
   const [error, setError] = useState("");
   return <>
     <header className="site-header"><div className="shell nav-inner">
-      <Link to="/" className="brand"><span><Icon name="camera" size={21} /></span> Contact Sheet</Link>
+      <Link to="/" className="brand"><span className="brand-mark" aria-hidden="true" /> Contact Sheet</Link>
       <nav aria-label="Main navigation"><NavLink to="/" end>Studio</NavLink><NavLink to="/projects">My selections</NavLink>
         <NavLink to="/dashboard">Dashboard</NavLink><NavLink to="/about">About</NavLink></nav>
       <div className="account-actions">

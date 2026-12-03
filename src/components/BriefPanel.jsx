@@ -39,12 +39,17 @@ export default function BriefPanel() {
 
   const unavailable = Boolean(loading) || Boolean(user && !online);
   const progress = Math.min(100, Math.round(result.selected.length / (draft.target || 1) * 100));
-  return <aside className="brief panel" aria-label="Delivery brief">
+  const status = result.error ? "Check settings" : result.ready ? "Ready to deliver" : !result.checks[2].passed
+    ? "Needs a wide" : !result.checks[1].passed ? "Needs portraits" : "Review count";
+  return <aside id="brief" className="brief" aria-labelledby="brief-title">
     <div className="brief-header">
-      <div className="section-kicker"><span className="brief-icon"><Icon name="info" size={15} /></span> DELIVERY BRIEF</div>
+      <h2 id="brief-title">Delivery brief</h2>
       <button type="button" className="text-button" onClick={() => setEditing(!editing)}>{editing ? "Done" : "Edit"}</button>
     </div>
-    <h2>{draft.title || "Untitled selection"}</h2>
+    <div className="brief-project">
+      <p className={"brief-stamp" + (result.ready ? " ready" : "")}>{status}</p>
+      <h3>{draft.title || "Untitled selection"}</h3>
+    </div>
     {editing && <div className="brief-form">
       <label className="wide-label">Project name<input value={draft.title} maxLength={80}
         onChange={(event) => setDraft({ ...draft, title: event.target.value })} /></label>
@@ -53,7 +58,7 @@ export default function BriefPanel() {
           value={draft[field]} onChange={(event) => setDraft({ ...draft, [field]: Number(event.target.value) })} /></label>)}
     </div>}
     {result.error && <ErrorState message={result.error} />}
-    <div className="progress-caption"><strong>{result.selected.length} <span>/ {draft.target}</span></strong><span>photos selected</span></div>
+    <div className="progress-caption"><strong>{String(result.selected.length).padStart(2, "0")} <span>/ {String(draft.target).padStart(2, "0")}</span></strong><span>Frames picked</span></div>
     <progress max="100" value={progress} aria-label="Selection progress" />
     <div className="checks">{result.checks.slice(1).map(({ label, current, needed, passed }) =>
       <div key={label}><span className={passed ? "check done" : "check pending"}><Icon name={passed ? "check" : "warning"} size={14} /></span>
@@ -72,7 +77,7 @@ export default function BriefPanel() {
     {!online && user && <p className="small-copy">Reconnect to save to your workspace.</p>}
     {feedback?.error && <ErrorState message={feedback.error} />}
     {feedback?.text && <p className="small-copy" role="status">{feedback.text} {feedback.link && <Link to={feedback.link}>Open gallery</Link>}</p>}
-    <div className="brief-selected"><h3>Selected photos</h3>
+    <div className="brief-selected"><h3>Current selects</h3>
       {result.selected.length ? <div className="selected-strip">{result.selected.map((photo) => (
         <button key={photo.id} type="button" onClick={() => toggle(photo.id)} aria-label={"Remove " + photo.filename}>
           <img src={photo.image} alt="" /><span><Icon name="close" size={11} /></span>

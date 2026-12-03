@@ -27,7 +27,7 @@ export default defineConfig({
       includeAssets: ["offline.html", "icons/*.png"],
       manifest: {
         name: "Contact Sheet", short_name: "Contact Sheet", start_url: "/", scope: "/", display: "standalone",
-        background_color: "#f5f2ec", theme_color: "#f5f2ec",
+        background_color: "#f0eee8", theme_color: "#f0eee8",
         icons: [192, 512].map((size) => ({ src: "/icons/contact-" + size + ".png", sizes: size + "x" + size, type: "image/png" })),
       },
       workbox: {

@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import Icon from "./Icons.jsx";
 
 export default function PhotoCard({ photo, selected, onToggle }) {
+  const frame = photo.filename.slice(-6, -4);
   return <article className={"photo-card" + (selected ? " selected" : "")}>
     <div className="photo-wrap">
       <Link to={"/photos/" + photo.id} aria-label={"Open " + photo.filename}>
@@ -11,7 +12,10 @@ export default function PhotoCard({ photo, selected, onToggle }) {
         aria-label={(selected ? "Remove " : "Select ") + photo.filename}>
         <Icon name={selected ? "check" : "plus"} size={17} />
       </button>
+      {selected && <span className="select-mark" aria-hidden="true">Select</span>}
     </div>
-    <div className="photo-caption"><strong>{photo.filename}</strong><span>{photo.shot} · {photo.orientation}</span></div>
+    <div className="photo-caption" title={photo.filename}>
+      <span className="frame-number">{frame}</span><span>{photo.shoot} · {photo.shot}</span>
+    </div>
   </article>;
 }

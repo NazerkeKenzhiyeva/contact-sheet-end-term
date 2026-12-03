@@ -8,14 +8,21 @@ import { useSelection } from "../context/Selection.jsx";
 import useDebounce from "../hooks/useDebounce.js";
 import useRequest from "../hooks/useRequest.js";
 import { getPhotos } from "../services/photos.js";
-import { facets } from "../../domain/photos.js";
+import { facets, shoots } from "../../domain/photos.js";
 
 const filterLabels = [["shoot", "Shoot"], ["orientation", "Orientation"], ["shot", "Framing"], ["lighting", "Lighting"], ["tone", "Tone"]];
+const shootNotes = {
+  "after-hours": "Cobalt streetwear, late trains, and concrete light.",
+  "first-light": "Coastal paths and soft light just after sunrise.",
+  "studio-objects": "Colour and shape in a studio still life.",
+  "blue-hour": "Street portraits in the last light of the evening.",
+};
+const shootDate = new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeZone: "UTC" });
 
 export default function StudioPage() {
   const [params, setParams] = useSearchParams();
   const [advanced, setAdvanced] = useState(false);
-  const { draft, toggle, start, loadDemo } = useSelection();
+  const { draft, result, toggle, start, loadDemo } = useSelection();
   const search = params.get("q") || "";
   const debounced = useDebounce(search);
   const query = new URLSearchParams(params);
@@ -26,6 +33,9 @@ export default function StudioPage() {
   const load = useCallback((force) => getPhotos(requestQuery, force), [requestQuery]);
   const { data, loading, error, retry } = useRequest(load);
   const hasAdvanced = filterLabels.slice(2).some(([name]) => params.get(name));
+  const singleShoot = result.selected.length && result.selected.every((photo) => photo.shoot === result.selected[0].shoot)
+    ? result.selected[0].shoot : "";
+  const shoot = shoots.find(({ name }) => name === (params.get("shoot") || singleShoot));
 
   function change(key, value) {
     const next = new URLSearchParams(params);
@@ -36,15 +46,26 @@ export default function StudioPage() {
   }
 
   return <>
-    <section className="intro">
-      <div><p className="section-kicker">PHOTO SELECTION STUDIO</p><h1>Find the final <em>cut.</em></h1>
-        <p className="lede">Choose your best frames. Check them against the brief. Deliver one clean gallery.</p></div>
-      <div className="intro-actions"><button type="button" className="button" onClick={loadDemo}>Try demo picks</button>
-        <button type="button" className="button dark" onClick={start}><Icon name="plus" /> New selection</button></div>
+    <section className="intro" aria-labelledby="shoot-title">
+      <div>
+        <p className="collection">{shoot ? `Editorial / Set ${String(shoots.indexOf(shoot) + 1).padStart(2, "0")}` : "Photo selection studio"}</p>
+        <h1 id="shoot-title">{shoot?.name || "The studio"}</h1>
+        <p className="lede">{shoot ? shootNotes[shoot.key] : "Edit a shoot and review the selection against your delivery brief."}</p>
+      </div>
+      <div className="intro-tools">
+        {shoot && <dl className="shoot-notes"><div><dt>Session</dt><dd>{shootDate.format(new Date(shoot.date))}</dd></div>
+          <div><dt>Location</dt><dd>{shoot.location}</dd></div></dl>}
+        <div className="intro-actions"><button type="button" className="button" onClick={loadDemo}>Try demo picks</button>
+          <button type="button" className="button dark" onClick={start}><Icon name="plus" /> New selection</button></div>
+      </div>
     </section>
+    <a className="brief-jump text-button" href="#brief">Delivery brief · {result.selected.length} / {draft.target} picked</a>
     <div className="studio-grid">
-      <section className="library" aria-label="Photo library">
-        <div className="library-title"><h2>Photo library</h2>{data && <span>{data.total} photos</span>}</div>
+      <section className="library" aria-labelledby="library-title">
+        <div className="library-title">
+          <div><h2 id="library-title">The contact sheet</h2><p>{params.get("shoot") || "Photo library"}</p></div>
+          {data && <span>{data.total} {data.total === 1 ? "frame" : "frames"}</span>}
+        </div>
         <div className="toolbar">
           <label className="search-bar"><Icon name="search" />
             <input type="search" aria-label="Search photos" placeholder="Search photos…" value={search} onChange={(event) => change("q", event.target.value)} />

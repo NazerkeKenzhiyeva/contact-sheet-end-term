@@ -41,7 +41,7 @@ foreach ($size in 192, 512) {
   $graphics = [System.Drawing.Graphics]::FromImage($bitmap)
   $graphics.SmoothingMode = [System.Drawing.Drawing2D.SmoothingMode]::AntiAlias
   $graphics.ScaleTransform($size / 192.0, $size / 192.0)
-  $graphics.Clear([System.Drawing.ColorTranslator]::FromHtml('#543ad8'))
+  $graphics.Clear([System.Drawing.ColorTranslator]::FromHtml('#9f3229'))
   $pen = [System.Drawing.Pen]::new([System.Drawing.Color]::White, 7)
   $graphics.DrawRectangle($pen, 43, 67, 106, 70)
   $graphics.DrawLine($pen, 65, 66, 75, 52)
